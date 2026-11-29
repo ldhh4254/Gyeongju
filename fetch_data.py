@@ -48,6 +48,18 @@ def fetch_api_items(url, service_name):
         print(f"[오류] {service_name} 통신 중 오류 발생: {e}")
         return []
 
+def debug_dump(items, service_name, limit=3):
+    """API가 실제로 돌려주는 필드 이름을 확인하기 위한 진단용 출력입니다."""
+    print(f"[DEBUG] {service_name}: {len(items)}개 항목")
+    for idx, item in enumerate(items[:limit], 1):
+        print(f"[DEBUG] --- {service_name} 항목 {idx} 필드 목록: {sorted(item.keys())}")
+        for key, value in item.items():
+            text = "" if value is None else str(value).replace("\n", " ")
+            if len(text) > 150:
+                text = text[:150] + "..."
+            print(f"[DEBUG]     {key} = {text}")
+
+
 def fetch_data():
     if not API_KEY:
         print("경고: DATA_GO_KR_KEY 설정이 없습니다. 샘플 데이터를 생성합니다.")
@@ -66,6 +78,10 @@ def fetch_data():
     url_hot = "https://apis.data.go.kr/5050000/eatHtpService/getEatHtp"
     print("2. 먹거리 핫플레이스 정보 가져오는 중...")
     items_hot = fetch_api_items(url_hot, "먹거리 핫플레이스 API")
+
+    # 진단: 두 API가 실제로 어떤 필드 이름으로 값을 주는지 로그에 남깁니다.
+    debug_dump(items_menu, "menuRstrtService", limit=1)
+    debug_dump(items_hot, "eatHtpService", limit=3)
 
     # 두 데이터 합치기 (중복 상점명은 제거)
     for item in items_menu + items_hot:
