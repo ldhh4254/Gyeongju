@@ -140,7 +140,8 @@ def normalize_hot_item(item):
         "content": clean_html(item.get("CON_CONTENT")),
         "homepage": link,
         "category": clean_html(item.get("AREA_NAME")),
-        "keywords": clean_html(item.get("SRC_TITLE")),
+        # SRC_TITLE은 사진 설명/파일명이라 문서에 넣기엔 잡음이 많아 비워 둡니다.
+        "keywords": "",
         "link": "",
         "note": note,
     }
