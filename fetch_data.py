@@ -74,13 +74,14 @@ def fetch_data():
             seen_titles.add(title)
             all_items.append(item)
 
-    # 수집된 데이터가 있으면 파일 생성, 없으면 샘플 파일 생성
+    # 수집된 데이터가 있으면 파일 생성
     if all_items:
         write_markdown_file(all_items)
         print(f"[성공] 총 {len(all_items)}개의 식당/카페 정보를 수집하여 {OUTPUT_FILE} 파일을 업데이트했습니다.")
     else:
-        print("\n[알림] 가져온 데이터가 없어 기존 샘플 데이터를 유지합니다.")
-        create_sample_file()
+        # API가 빈 결과를 주면 기존 파일을 덮어쓰지 않고 실패로 알립니다.
+        print("[오류] API에서 데이터를 받지 못했습니다. 기존 파일을 그대로 둡니다.")
+        raise SystemExit(1)
 
 def write_markdown_file(items):
     """가져온 데이터를 NotebookLM이 가장 좋아하는 깔끔한 마크다운 문서로 작성합니다."""
